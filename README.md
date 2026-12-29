@@ -16,7 +16,7 @@ The UAE-specific pieces every Laravel app in the Emirates ends up writing by han
 
 The core classes have no dependencies, so you can also use them outside Laravel.
 
-Requires PHP 8.2+ and Laravel 11, 12 or 13.
+Requires PHP 8.2+ and Laravel 12 or 13.
 
 ## Install
 
