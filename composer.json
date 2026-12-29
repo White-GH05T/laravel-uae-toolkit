@@ -1,0 +1,51 @@
+{
+    "name": "white-gh05t/laravel-uae-toolkit",
+    "description": "UAE helpers for Laravel: Emirates ID, UAE phone, TRN and IBAN validation, 5% VAT maths, AED formatting and WPS salary (SIF) file generation.",
+    "keywords": ["laravel", "uae", "emirates-id", "wps", "sif", "vat", "aed", "iban", "trn", "dubai", "validation"],
+    "homepage": "https://github.com/White-GH05T/laravel-uae-toolkit",
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Abdul Rahman M",
+            "homepage": "https://www.abdrahman.in"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "illuminate/support": "^11.0|^12.0|^13.0",
+        "illuminate/validation": "^11.0|^12.0|^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "phpunit/phpunit": "^10.5|^11.0|^12.0"
+    },
+    "suggest": {
+        "ext-intl": "Needed for Aed::formatArabic() to use Arabic digits"
+    },
+    "autoload": {
+        "psr-4": {
+            "WhiteGhost\\UaeToolkit\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "WhiteGhost\\UaeToolkit\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "WhiteGhost\\UaeToolkit\\UaeToolkitServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
