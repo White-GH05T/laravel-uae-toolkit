@@ -3,6 +3,8 @@
 [![tests](https://github.com/White-GH05T/laravel-uae-toolkit/actions/workflows/tests.yml/badge.svg)](https://github.com/White-GH05T/laravel-uae-toolkit/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+**Live demo and docs:** [laravel-uae-toolkit.abdrahman.in](https://laravel-uae-toolkit.abdrahman.in)
+
 The UAE-specific pieces every Laravel app in the Emirates ends up writing by hand, in one package:
 
 - **Emirates ID**: Luhn-checked validation, formatting and masking

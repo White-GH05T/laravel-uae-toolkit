@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laravel UAE Toolkit</title>
+<meta name="description" content="Emirates ID, UAE phone, IBAN and TRN validation, 5% VAT, AED formatting and WPS salary files for Laravel. Try it live in your browser.">
+<meta property="og:title" content="Laravel UAE Toolkit">
+<meta property="og:description" content="The UAE-specific pieces every Laravel app in the Emirates needs: Emirates ID, phone, IBAN, TRN, VAT and WPS SIF files.">
+<meta property="og:url" content="https://laravel-uae-toolkit.abdrahman.in">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230E6B5C'/><text x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='%23E8D9AE' text-anchor='middle'>AE</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF3F1; --paper-2:#E3EBE8; --ink:#0F3D36; --ink-soft:#46645E;
+  --note:#0E6B5C; --note-deep:#0A4F44; --sand:#E8D9AE; --sand-soft:#F4ECD3;
+  --error:#B3261E; --error-soft:#F7E4E2; --line:#C9D8D3; --white:#FBFDFC;
+  --sans:"Schibsted Grotesk", system-ui, sans-serif;
+  --arabic:"IBM Plex Sans Arabic", "Schibsted Grotesk", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0C2723; --paper-2:#11322D; --ink:#E6EFEC; --ink-soft:#A5BDB7;
+    --note:#4DB8A3; --note-deep:#7FD3C1; --sand:#5C5030; --sand-soft:#2B3A2F;
+    --error:#F2A39C; --error-soft:#3A1F1E; --line:#24504A; --white:#0F2E29;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0C2723; --paper-2:#11322D; --ink:#E6EFEC; --ink-soft:#A5BDB7;
+  --note:#4DB8A3; --note-deep:#7FD3C1; --sand:#5C5030; --sand-soft:#2B3A2F;
+  --error:#F2A39C; --error-soft:#3A1F1E; --line:#24504A; --white:#0F2E29;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--sans)}
+a{color:var(--note-deep);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--note);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+@media (max-width:600px){.wrap{padding:0 16px}}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0}
+.mark{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);text-decoration:none}
+.mark span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--note);color:var(--sand);font-size:13px;font-weight:800}
+.top nav{display:flex;gap:20px;font-size:15px}
+.top nav a{color:var(--ink-soft);text-decoration:none}
+.top nav a:hover{color:var(--ink)}
+@media (max-width:600px){.top nav a.hide-sm{display:none}}
+
+/* hero */
+.hero{padding:48px 0 72px}
+.hero h1{font-size:clamp(40px,7.4vw,84px);line-height:.98;letter-spacing:-.035em;font-weight:800;margin:0 0 22px;max-width:14ch}
+.hero .lede{font-size:clamp(18px,2.2vw,21px);color:var(--ink-soft);max-width:58ch;margin:0 0 40px}
+
+.checker{background:var(--white);border:1.5px solid var(--ink);border-radius:18px;padding:28px;box-shadow:8px 8px 0 var(--note)}
+@media (max-width:600px){.checker{padding:18px;box-shadow:5px 5px 0 var(--note)}}
+.checker label{display:block;font-weight:600;margin-bottom:10px}
+.checker input{width:100%;font:500 clamp(20px,3.4vw,32px)/1.2 var(--mono);letter-spacing:.01em;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:16px 18px}
+.checker input:focus{border-color:var(--note);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--note) 22%,transparent)}
+.tries{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;font-size:14px;color:var(--ink-soft);align-items:center}
+.tries button{font:500 13px var(--mono);color:var(--ink);background:var(--paper-2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.tries button:hover{border-color:var(--note)}
+
+.result{margin-top:24px;border-top:1.5px dashed var(--line);padding-top:22px;min-height:120px}
+.verdict{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.verdict strong{font-size:24px;letter-spacing:-.01em}
+.pill{font-size:13px;font-weight:600;border-radius:999px;padding:3px 11px}
+.pill.ok{background:var(--sand);color:var(--ink)}
+.pill.bad{background:var(--error-soft);color:var(--error)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:2px;margin:0;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.facts div{background:var(--white);padding:12px 14px}
+.facts dt{font-size:13px;color:var(--ink-soft)}
+.facts dd{margin:2px 0 0;font:500 15px/1.4 var(--mono);word-break:break-all}
+.why{color:var(--error);margin:0;font-weight:500}
+.hint{color:var(--ink-soft);margin:0}
+
+/* sections */
+section{padding:72px 0;border-top:1.5px solid var(--ink)}
+section h2{font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.025em;margin:0 0 14px;font-weight:800}
+section .intro{color:var(--ink-soft);max-width:62ch;margin:0 0 36px}
+
+.formats{width:100%;border-collapse:collapse;font-size:16px}
+.formats th{text-align:left;font-weight:600;font-size:14px;color:var(--ink-soft);padding:0 14px 10px 0;border-bottom:1.5px solid var(--ink)}
+.formats td{padding:16px 14px 16px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.formats td:first-child{font-weight:700;white-space:nowrap}
+.formats code{font:500 14px var(--mono);background:var(--paper-2);padding:2px 7px;border-radius:5px;white-space:nowrap}
+@media (max-width:760px){
+  .formats thead{display:none}
+  .formats tr{display:block;padding:14px 0;border-bottom:1px solid var(--line)}
+  .formats td{display:block;border:0;padding:3px 0}
+}
+
+/* SIF builder */
+.sif{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.sif>div{position:sticky;top:20px}
+@media (max-width:900px){.sif{grid-template-columns:1fr}.sif>div{position:static}}
+.sif>*,fieldset,.field,.field input{min-width:0}
+.panel{background:var(--white);border:1.5px solid var(--ink);border-radius:14px;padding:22px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.row3{grid-template-columns:1fr}}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:5px;color:var(--ink-soft)}
+.field input{width:100%;font:500 14px var(--mono);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.field input[aria-invalid="true"]{border-color:var(--error);background:var(--error-soft)}
+.emp{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.emp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
+.emp .grid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+.emp .grid .wide{grid-column:1 / -1}
+.btn{font:600 15px var(--sans);border-radius:10px;padding:10px 16px;cursor:pointer;border:1.5px solid var(--ink)}
+.btn.primary{background:var(--note);border-color:var(--note);color:#fff}
+.btn.primary:hover{background:var(--note-deep);border-color:var(--note-deep)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.link{border:0;background:none;color:var(--error);padding:4px 6px;font-size:14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.out{font:400 13px/1.7 var(--mono);background:var(--ink);color:var(--paper);border-radius:14px;padding:20px;overflow-x:auto;white-space:pre;margin:0;min-height:160px}
+:root[data-theme="dark"] .out{background:#061714}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .out{background:#061714}}
+.out .t{color:var(--sand)}
+.sum{display:flex;gap:24px;flex-wrap:wrap;margin:14px 0 0;font-size:15px}
+.sum b{font-weight:700}
+.errors{color:var(--error);font-size:14px;margin:12px 0 0;padding-left:18px}
+
+/* install */
+.steps{list-style:none;padding:0;margin:0;counter-reset:s;display:grid;gap:28px;max-width:760px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px}
+@media (max-width:600px){.steps li{grid-template-columns:36px minmax(0,1fr);gap:12px}}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--ink);font-weight:700}
+.steps h3{margin:4px 0 8px;font-size:19px}
+pre.code{font:400 14px/1.65 var(--mono);background:var(--white);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:0}
+.code .k{color:var(--note-deep);font-weight:500}
+.code .s{color:#8A5A00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .code .s{color:#E7C77A}}
+:root[data-theme="dark"] .code .s{color:#E7C77A}
+
+.ar{font-family:var(--arabic);direction:rtl;text-align:right;background:var(--sand-soft);border-radius:10px;padding:14px 16px;margin:14px 0 0;font-size:16px}
+
+footer{border-top:1.5px solid var(--ink);padding:36px 0 56px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--ink-soft);font-size:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="#"><span>AE</span>Laravel UAE Toolkit</a>
+    <nav aria-label="Main">
+      <a href="#formats" class="hide-sm">Formats</a>
+      <a href="#wps" class="hide-sm">WPS files</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/White-GH05T/laravel-uae-toolkit">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>UAE data, validated the right way.</h1>
+      <p class="lede">Emirates IDs, phone numbers, IBANs, TRNs, 5% VAT and WPS salary files for Laravel. One Composer package, with English and Arabic error messages.</p>
+
+      <div class="checker">
+        <label for="q">Paste an Emirates ID, phone number, IBAN, TRN or amount</label>
+        <input id="q" autocomplete="off" spellcheck="false" placeholder="050 123 4567" aria-describedby="result">
+        <div class="tries">Try one:
+          <button type="button" data-v="784-1990-1234567-6">784-1990-1234567-6</button>
+          <button type="button" data-v="+971 55 123 4567">+971 55 123 4567</button>
+          <button type="button" data-v="04 123 4567">04 123 4567</button>
+          <button type="button" data-v="AE07 0331 2345 6789 0123 456">AE07 0331 2345 …</button>
+          <button type="button" data-v="AED 1,250">AED 1,250</button>
+          <button type="button" data-v="784-1990-1234567-1">a bad ID</button>
+        </div>
+        <div class="result" id="result" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <section id="formats">
+      <h2>What it checks</h2>
+      <p class="intro">Every check below runs the same way in PHP as in the box above. Use the string rule in a form request, or the class anywhere else in your app.</p>
+      <table class="formats">
+        <thead><tr><th>Format</th><th>What counts as valid</th><th>Laravel rule</th><th>PHP class</th></tr></thead>
+        <tbody>
+          <tr><td>Emirates ID</td><td>15 digits starting with 784, written with or without dashes, and the last digit must match the Luhn check</td><td><code>emirates_id</code></td><td><code>EmiratesId</code></td></tr>
+          <tr><td>Mobile</td><td>050, 052, 053, 054, 055, 056, 057 or 058 followed by 7 digits, in any common format</td><td><code>uae_mobile</code></td><td><code>UaePhone</code></td></tr>
+          <tr><td>Any phone</td><td>Mobiles, landlines for every emirate, 800 toll-free and 600 shared-cost numbers</td><td><code>uae_phone</code></td><td><code>UaePhone</code></td></tr>
+          <tr><td>IBAN</td><td>AE, two check digits, a 3-digit bank code and a 16-digit account number, passing the mod-97 check</td><td><code>uae_iban</code></td><td><code>UaeIban</code></td></tr>
+          <tr><td>TRN</td><td>15 digits. This checks the format, so confirm registration with the FTA if it matters</td><td><code>uae_trn</code></td><td><code>Trn</code></td></tr>
+          <tr><td>VAT</td><td>5% by default, calculated in whole fils so invoice totals never drift</td><td></td><td><code>Vat</code></td></tr>
+          <tr><td>Dirhams</td><td>AED 1,234.50 in English, and the ar_AE format in Arabic</td><td></td><td><code>Aed</code></td></tr>
+        </tbody>
+      </table>
+      <p class="ar" lang="ar">يجب أن يكون رقم الهوية رقم هوية إماراتية صحيحًا (784-YYYY-NNNNNNN-C).</p>
+    </section>
+
+    <section id="wps">
+      <h2>Build a WPS salary file</h2>
+      <p class="intro">The Wage Protection System expects a Salary Information File: one line per employee, then a control line with the count and total. Fill this in to see the exact file the package writes. Nothing leaves your browser.</p>
+      <div class="sif">
+        <form class="panel" id="sifForm" novalidate>
+          <div class="row3">
+            <div class="field"><label for="emp">Employer ID</label><input id="emp" value="1234567" inputmode="numeric"></div>
+            <div class="field"><label for="erc">Bank routing code</label><input id="erc" value="601010101" inputmode="numeric"></div>
+            <div class="field"><label for="mon">Salary month</label><input id="mon" type="month" value="2026-11"></div>
+          </div>
+          <div id="emps"></div>
+          <div class="actions">
+            <button class="btn ghost" type="button" id="addEmp">Add employee</button>
+            <button class="btn primary" type="button" id="dl">Download .SIF file</button>
+          </div>
+          <ul class="errors" id="sifErr"></ul>
+        </form>
+        <div>
+          <pre class="out" id="sifOut" aria-label="Generated SIF file"></pre>
+          <div class="sum" id="sifSum"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Add it to your app</h2>
+      <p class="intro">Works with Laravel 12 and 13 on PHP 8.2 or newer. The service provider registers itself.</p>
+      <ol class="steps">
+        <li><div><h3>Install the package</h3>
+<pre class="code">composer require white-gh05t/laravel-uae-toolkit</pre></div></li>
+        <li><div><h3>Validate a request</h3>
+<pre class="code">$request-&gt;validate([
+    <span class="s">'emirates_id'</span> =&gt; [<span class="s">'required'</span>, <span class="s">'emirates_id'</span>],
+    <span class="s">'mobile'</span>      =&gt; [<span class="s">'required'</span>, <span class="s">'uae_mobile'</span>],
+    <span class="s">'iban'</span>        =&gt; [<span class="s">'required'</span>, <span class="s">'uae_iban'</span>],
+]);</pre></div></li>
+        <li><div><h3>Use the helpers anywhere</h3>
+<pre class="code"><span class="k">use</span> WhiteGhost\UaeToolkit\{UaePhone, Vat};
+
+UaePhone::toE164(<span class="s">'050 123 4567'</span>);  <span class="k">// "+971501234567"</span>
+Vat::add(<span class="s">100</span>);                   <span class="k">// 105.0</span></pre></div></li>
+        <li><div><h3>Generate payroll</h3>
+<pre class="code">$sif = SifFile::make(<span class="s">'1234567'</span>, <span class="s">'601010101'</span>, <span class="s">11</span>, <span class="s">2026</span>);
+$sif-&gt;addEmployee(...);
+$sif-&gt;save(storage_path(<span class="s">'app/wps'</span>));</pre></div></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <span>Built by <a href="https://www.abdrahman.in">Abdul Rahman M</a> in the UAE. MIT licensed.</span>
+    <span><a href="https://github.com/White-GH05T/laravel-uae-toolkit">Source on GitHub</a></span>
+  </footer>
+</div>
+
+<script>
+/* The same rules as the PHP classes, ported to JavaScript for this page. */
+const UAE = {
+  luhn(d){let s=0,dbl=false;for(let i=d.length-1;i>=0;i--){let n=+d[i];if(dbl){n*=2;if(n>9)n-=9}s+=n;dbl=!dbl}return s%10===0},
+  eid(v){
+    v=v.trim();
+    if(!/^\d{3}[- ]?\d{4}[- ]?\d{7}[- ]?\d$/.test(v))return null;
+    const d=v.replace(/\D/g,'');
+    return {digits:d,starts:d.startsWith('784'),luhn:UAE.luhn(d),
+      formatted:`${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7,14)}-${d[14]}`,
+      masked:`${d.slice(0,3)}-${d.slice(3,7)}-*****${d.slice(12,14)}-${d[14]}`,year:+d.slice(3,7)};
+  },
+  national(raw){
+    raw=raw.trim(); if(!raw||/[^\d\s().+-]/.test(raw))return null;
+    let d=raw.replace(/\D/g,''); const plus=raw.startsWith('+');
+    if(d.startsWith('00971'))d=d.slice(5);
+    else if(d.startsWith('971')&&(plus||d.length>=11))d=d.slice(3);
+    else if(plus)return null;
+    if(d.startsWith('0'))d=d.slice(1);
+    return d||null;
+  },
+  ops:{50:'Etisalat (e&)',52:'du',53:'Virgin Mobile',54:'Etisalat (e&)',55:'du',56:'Etisalat (e&)',57:'DOMC',58:'du'},
+  areas:{2:'Abu Dhabi',3:'Al Ain',4:'Dubai',6:'Sharjah, Ajman, Umm Al Quwain',7:'Ras Al Khaimah',8:'Al Dhafra',9:'Fujairah'},
+  phone(v){
+    const n=UAE.national(v); if(!n)return null;
+    let type=null;
+    if(/^5[02345678]\d{7}$/.test(n))type='mobile';
+    else if(/^800\d{3,7}$/.test(n))type='toll_free';
+    else if(/^600\d{6}$/.test(n))type='shared_cost';
+    else if(/^[2346789]\d{7}$/.test(n))type='landline';
+    if(!type)return {n,type:null};
+    const nat = type==='mobile'?`0${n.slice(0,2)} ${n.slice(2,5)} ${n.slice(5)}`:type==='landline'?`0${n[0]} ${n.slice(1,4)} ${n.slice(4)}`:`${n.slice(0,3)} ${n.slice(3)}`;
+    const intl = type==='mobile'?`+971 ${n.slice(0,2)} ${n.slice(2,5)} ${n.slice(5)}`:type==='landline'?`+971 ${n[0]} ${n.slice(1,4)} ${n.slice(4)}`:`+971 ${n.slice(0,3)} ${n.slice(3)}`;
+    return {n,type,e164:'+971'+n,nat,intl,op:type==='mobile'?UAE.ops[n.slice(0,2)]:null,area:type==='landline'?UAE.areas[n[0]]:null};
+  },
+  ibanOk(i){
+    const r=i.slice(4)+i.slice(0,4); let num='';
+    for(const c of r)num+=/[A-Z]/.test(c)?(c.charCodeAt(0)-55):c;
+    let rem=0; for(let k=0;k<num.length;k+=7)rem=Number(String(rem)+num.slice(k,k+7))%97;
+    return rem===1;
+  },
+  fils(x){return Math.round(x*100+1e-9)},
+  money(f){const s=f<0?'-':'';f=Math.abs(f);return s+Math.floor(f/100).toLocaleString('en-US')+'.'+String(f%100).padStart(2,'0')},
+};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function facts(rows){return '<dl class="facts">'+rows.filter(r=>r[1]!=null&&r[1]!=='').map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')+'</dl>'}
+function good(title,rows){return `<div class="verdict"><strong>${esc(title)}</strong><span class="pill ok">Valid</span></div>`+facts(rows)}
+function bad(title,why){return `<div class="verdict"><strong>${esc(title)}</strong><span class="pill bad">Not valid</span></div><p class="why">${esc(why)}</p>`}
+
+function check(raw){
+  const v=raw.trim();
+  if(!v)return '<p class="hint">Type or paste a value above. The result updates as you type.</p>';
+
+  // IBAN
+  const ib=v.replace(/\s+/g,'').toUpperCase();
+  if(/^[A-Z]{2}\d/.test(ib)){
+    if(!ib.startsWith('AE'))return bad('IBAN','This IBAN is not from the UAE. UAE IBANs start with AE.');
+    if(!/^AE\d{21}$/.test(ib))return bad('UAE IBAN',`A UAE IBAN is AE followed by 21 digits (23 characters). This one has ${ib.length} characters.`);
+    if(!UAE.ibanOk(ib))return bad('UAE IBAN','The check digits do not match the rest of the number, so at least one digit is wrong.');
+    return good('UAE IBAN',[['Printed form',ib.replace(/(.{4})/g,'$1 ').trim()],['Bank code',ib.slice(4,7)],['Account number',ib.slice(7)],['Laravel rule','uae_iban']]);
+  }
+
+  // Emirates ID and TRN (both 15 digits)
+  const e=UAE.eid(v);
+  if(e){
+    if(e.starts&&e.luhn)return good('Emirates ID',[['Formatted',e.formatted],['Masked for display',e.masked],['Year block',e.year],['Laravel rule','emirates_id']]);
+    if(e.starts)return bad('Emirates ID','It has the right shape, but the last digit does not match the Luhn check, so a digit was probably mistyped.');
+    return good('TRN format',[['Digits',e.digits],['Laravel rule','uae_trn'],['Note','15 digits but not starting with 784, so it can only be a TRN. Confirm registration with the FTA.']]);
+  }
+  const digits=v.replace(/[\s-]/g,'');
+  if(/^784\d+$/.test(digits)&&digits.length!==15)return bad('Emirates ID',`An Emirates ID has 15 digits. This one has ${digits.length}.`);
+
+  // Amount (VAT)
+  const amt=v.replace(/(AED|Dhs?\.?|د\.إ\.?|,|\s)/gi,'');
+  if(/^\d+(\.\d{1,2})?$/.test(amt)&&(/AED|dhs|[.,]/i.test(v)||digits.length<=6)&&!/^0/.test(digits)){
+    const net=UAE.fils(+amt), vat=Math.round(net*5/100+1e-9);
+    const inNet=Math.round(net*100/105+1e-9);
+    return `<div class="verdict"><strong>AED ${UAE.money(net)}</strong><span class="pill ok">5% VAT</span></div>`+
+      facts([['If this is before VAT, add',`AED ${UAE.money(vat)}`],['Total with VAT',`AED ${UAE.money(net+vat)}`],['If VAT is included, it contains',`AED ${UAE.money(net-inNet)}`],['Amount before VAT',`AED ${UAE.money(inNet)}`],['PHP','Vat::add('+amt+')']]);
+  }
+
+  // Phone
+  const p=UAE.phone(v);
+  if(p&&p.type){
+    const label={mobile:'UAE mobile',landline:'UAE landline',toll_free:'Toll-free number',shared_cost:'Shared-cost number'}[p.type];
+    return good(label,[['E.164',p.e164],['Local',p.nat],['International',p.intl],['Emirate',p.area],['First assigned to',p.op],['Laravel rule',p.type==='mobile'?'uae_mobile':'uae_phone']]);
+  }
+  if(v.trim().startsWith('+')&&!/^\+\s*971/.test(v.trim())&&!/^\+\s*00971/.test(v.trim()))return bad('Phone number','This number has a country code other than +971.');
+  if(p&&/^5/.test(p.n)&&p.n.length===9)return bad('UAE mobile',`05${p.n[1]} is not a UAE mobile prefix. Valid prefixes are 050, 052, 053, 054, 055, 056, 057 and 058.`);
+  if(p&&/^5/.test(p.n))return bad('UAE mobile',`A UAE mobile has 9 digits after the 0 (like 050 123 4567). This one has ${p.n.length}.`);
+  if(p)return bad('Phone number','This does not match any UAE mobile, landline, 800 or 600 number.');
+  return bad('Not recognised','Enter an Emirates ID, a UAE phone number, a UAE IBAN, a 15-digit TRN or an amount.');
+}
+
+const q=$('#q'), res=$('#result');
+const run=()=>{res.innerHTML=check(q.value)};
+q.addEventListener('input',run);
+document.querySelectorAll('.tries button').forEach(b=>b.addEventListener('click',()=>{q.value=b.dataset.v;run();q.focus()}));
+q.value='784-1990-1234567-6'; run();
+
+/* WPS SIF builder, same output as Wps\SifFile */
+let rows=[
+  {id:'1',rc:'000000000',acc:'AE070331234567890123456',fixed:'5000',variable:'750',leave:'0'},
+  {id:'10012345678901',rc:'000000000',acc:'AE550260001015334566201',fixed:'3200',variable:'0',leave:'2'},
+];
+const empBox=$('#emps');
+function drawRows(){
+  empBox.innerHTML=rows.map((r,i)=>`
+    <fieldset class="emp" style="border-left:0;border-right:0;border-bottom:0;margin-inline:0;padding-inline:0">
+      <legend class="sr">Employee ${i+1}</legend>
+      <div class="emp-head"><span>Employee ${i+1}</span>${rows.length>1?`<button type="button" class="btn link" data-del="${i}">Remove</button>`:''}</div>
+      <div class="grid">
+        <div class="field"><label for="id${i}">MoHRE person ID</label><input id="id${i}" data-i="${i}" data-k="id" value="${esc(r.id)}" inputmode="numeric"></div>
+        <div class="field"><label for="rc${i}">Bank routing code</label><input id="rc${i}" data-i="${i}" data-k="rc" value="${esc(r.rc)}" inputmode="numeric"></div>
+        <div class="field wide"><label for="acc${i}">IBAN or salary card number</label><input id="acc${i}" data-i="${i}" data-k="acc" value="${esc(r.acc)}"></div>
+        <div class="field"><label for="fx${i}">Fixed pay (AED)</label><input id="fx${i}" data-i="${i}" data-k="fixed" value="${esc(r.fixed)}" inputmode="decimal"></div>
+        <div class="field"><label for="vr${i}">Variable pay (AED)</label><input id="vr${i}" data-i="${i}" data-k="variable" value="${esc(r.variable)}" inputmode="decimal"></div>
+        <div class="field"><label for="lv${i}">Unpaid leave days</label><input id="lv${i}" data-i="${i}" data-k="leave" value="${esc(r.leave)}" inputmode="numeric"></div>
+      </div>
+    </fieldset>`).join('');
+}
+empBox.addEventListener('input',e=>{const t=e.target;if(t.dataset.k){rows[t.dataset.i][t.dataset.k]=t.value;build()}});
+empBox.addEventListener('click',e=>{const d=e.target.dataset.del;if(d!=null){rows.splice(+d,1);drawRows();build()}});
+$('#addEmp').addEventListener('click',()=>{rows.push({id:'',rc:'',acc:'',fixed:'',variable:'0',leave:'0'});drawRows();build();$('#id'+(rows.length-1)).focus()});
+['#emp','#erc','#mon'].forEach(s=>$(s).addEventListener('input',build));
+
+let file=null;
+function mark(id,bad){const el=$(id);if(el)el.setAttribute('aria-invalid',bad?'true':'false')}
+function build(){
+  const errs=[]; const emp=$('#emp').value.trim(), erc=$('#erc').value.trim(), mon=$('#mon').value;
+  mark('#emp',!/^\d{1,13}$/.test(emp)); if(!/^\d{1,13}$/.test(emp))errs.push('Employer ID must be up to 13 digits.');
+  mark('#erc',!/^\d{9}$/.test(erc)); if(!/^\d{9}$/.test(erc))errs.push('Employer bank routing code must be 9 digits.');
+  const [y,m]=(mon||'2026-11').split('-').map(Number); const last=new Date(y,m,0).getDate();
+  const start=`${y}-${String(m).padStart(2,'0')}-01`, end=`${y}-${String(m).padStart(2,'0')}-${last}`;
+  const lines=[]; let total=0;
+  rows.forEach((r,i)=>{
+    const n=i+1, acc=r.acc.replace(/\s+/g,'').toUpperCase();
+    const okId=/^\d{1,14}$/.test(r.id.trim()), okRc=/^\d{9}$/.test(r.rc.trim()), okAcc=/^[A-Z0-9]{1,23}$/.test(acc);
+    const okFx=/^\d+(\.\d{1,2})?$/.test(r.fixed.trim()), okVr=/^\d+(\.\d{1,2})?$/.test(r.variable.trim()||'0');
+    const lv=r.leave.trim()||'0', okLv=/^\d+$/.test(lv)&&+lv<=last;
+    mark('#id'+i,!okId);mark('#rc'+i,!okRc);mark('#acc'+i,!okAcc);mark('#fx'+i,!okFx);mark('#vr'+i,!okVr);mark('#lv'+i,!okLv);
+    if(!okId)errs.push(`Employee ${n}: person ID must be up to 14 digits.`);
+    if(!okRc)errs.push(`Employee ${n}: routing code must be 9 digits.`);
+    if(!okAcc)errs.push(`Employee ${n}: account must be 1 to 23 letters or digits.`);
+    if(!okFx||!okVr)errs.push(`Employee ${n}: pay must be a number with up to 2 decimals.`);
+    if(!okLv)errs.push(`Employee ${n}: leave days must be between 0 and ${last}.`);
+    if(okId&&okRc&&okAcc&&okFx&&okVr&&okLv){
+      const fx=UAE.fils(+r.fixed), vr=UAE.fils(+(r.variable||0)); total+=fx+vr;
+      lines.push(['EDR',r.id.trim().padStart(14,'0'),r.rc.trim(),acc,start,end,last,UAE.money(fx).replace(/,/g,''),UAE.money(vr).replace(/,/g,''),+lv].join(','));
+    }
+  });
+  const now=new Date(), p2=x=>String(x).padStart(2,'0');
+  const cd=`${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())}`, ct=p2(now.getHours())+p2(now.getMinutes());
+  const scr=['SCR',emp.padStart(13,'0'),erc,cd,ct,p2(m)+y,lines.length,UAE.money(total).replace(/,/g,''),'AED',''].join(',');
+  $('#sifErr').innerHTML=errs.map(e=>`<li>${esc(e)}</li>`).join('');
+  if(errs.length||!lines.length){
+    file=null;
+    $('#sifOut').textContent=lines.length?'Fix the highlighted fields to generate the file.':'Add at least one employee to generate the file.';
+    $('#sifSum').innerHTML='';
+    return;
+  }
+  const text=[...lines,scr].join('\r\n')+'\r\n';
+  const name=emp.padStart(13,'0')+String(now.getFullYear()).slice(2)+p2(now.getMonth()+1)+p2(now.getDate())+p2(now.getHours())+p2(now.getMinutes())+p2(now.getSeconds())+'.SIF';
+  file={text,name};
+  $('#sifOut').innerHTML=[...lines.map(esc),`<span class="t">${esc(scr)}</span>`].join('\n');
+  $('#sifSum').innerHTML=`<span><b>${lines.length}</b> ${lines.length===1?'employee':'employees'}</span><span>Total <b>AED ${UAE.money(total)}</b></span><span>${esc(name)}</span>`;
+}
+$('#dl').addEventListener('click',()=>{
+  if(!file){$('#sifErr').focus?.();return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([file.text],{type:'text/plain'}));a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+drawRows(); build();
+</script>
+</body>
+</html>
