@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أدوات الإمارات لـ Laravel</title>
+<meta name="description" content="التحقق من رقم الهوية الإماراتية ورقم الهاتف والآيبان والرقم الضريبي، وحساب ضريبة القيمة المضافة 5%، وتنسيق الدرهم، وملفات رواتب نظام حماية الأجور في Laravel. جرّبها مباشرة في المتصفح.">
+<meta property="og:title" content="أدوات الإمارات لـ Laravel">
+<meta property="og:description" content="كل ما يحتاجه تطبيق Laravel في الإمارات: الهوية الإماراتية والهاتف والآيبان والرقم الضريبي والضريبة وملفات SIF للرواتب.">
+<meta property="og:url" content="https://laravel-uae-toolkit.abdrahman.in/ar">
+<meta property="og:locale" content="<bdi dir="ltr">ar_AE</bdi>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230E6B5C'/><text x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='%23E8D9AE' text-anchor='middle'>AE</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="alternate" hreflang="en" href="https://laravel-uae-toolkit.abdrahman.in/">
+<link rel="alternate" hreflang="ar" href="https://laravel-uae-toolkit.abdrahman.in/ar">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="/ar"><span>AE</span>أدوات الإمارات لـ Laravel</a>
+    <nav aria-label="القائمة الرئيسية">
+      <a href="#formats" class="hide-sm">الصيغ</a>
+      <a href="#wps" class="hide-sm">ملفات الرواتب</a>
+      <a href="#install" class="hide-sm">التثبيت</a>
+      <a href="https://github.com/White-GH05T/laravel-uae-toolkit">GitHub</a>
+      <a href="/" class="lang" lang="en" hreflang="en">English</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>تحقّق من بيانات الإمارات بالطريقة الصحيحة.</h1>
+      <p class="lede">رقم الهوية الإماراتية، وأرقام الهواتف، والآيبان، والرقم الضريبي، وضريبة القيمة المضافة 5%، وملفات رواتب نظام حماية الأجور في Laravel. حزمة Composer واحدة، ورسائل خطأ بالعربية والإنجليزية.</p>
+
+      <div class="checker">
+        <label for="q">الصق رقم هوية إماراتية أو رقم هاتف أو آيبان أو رقمًا ضريبيًا أو مبلغًا</label>
+        <input id="q" dir="ltr" autocomplete="off" spellcheck="false" placeholder="050 123 4567" aria-describedby="result">
+        <div class="tries">جرّب:
+          <button type="button" data-v="784-1990-1234567-6" dir="ltr">784-1990-1234567-6</button>
+          <button type="button" data-v="+971 55 123 4567" dir="ltr">+971 55 123 4567</button>
+          <button type="button" data-v="04 123 4567" dir="ltr">04 123 4567</button>
+          <button type="button" data-v="AE07 0331 2345 6789 0123 456" dir="ltr">AE07 0331 2345 …</button>
+          <button type="button" data-v="1,250 درهم">1,250 درهم</button>
+          <button type="button" data-v="784-1990-1234567-1">رقم هوية خاطئ</button>
+        </div>
+        <div class="result" id="result" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <section id="formats">
+      <h2>ما الذي تتحقق منه الحزمة</h2>
+      <p class="intro">كل فحص في هذا الجدول يعمل في PHP تمامًا كما يعمل في المربع أعلاه. استخدم اسم القاعدة في طلبات النماذج، أو الصنف في أي مكان آخر من تطبيقك.</p>
+      <table class="formats">
+        <thead><tr><th>الصيغة</th><th>متى تكون صحيحة</th><th>قاعدة Laravel</th><th>صنف PHP</th></tr></thead>
+        <tbody>
+          <tr><td>رقم الهوية الإماراتية</td><td>15 رقمًا تبدأ بـ 784، مع الشرطات أو بدونها، ويجب أن يطابق الرقم الأخير خوارزمية لون <bdi dir="ltr">(Luhn)</bdi></td><td><code>emirates_id</code></td><td><code>EmiratesId</code></td></tr>
+          <tr><td>الهاتف المتحرك</td><td>050 أو 052 أو 053 أو 054 أو 055 أو 056 أو 057 أو 058 يليها 7 أرقام، بأي طريقة كتابة شائعة</td><td><code>uae_mobile</code></td><td><code>UaePhone</code></td></tr>
+          <tr><td>أي رقم هاتف</td><td>الهواتف المتحركة، والأرضية في كل إمارة، وأرقام 800 المجانية، وأرقام 600 بتكلفة مشتركة</td><td><code>uae_phone</code></td><td><code>UaePhone</code></td></tr>
+          <tr><td>الآيبان</td><td>AE ثم رقما تحقق، ثم رمز البنك من 3 أرقام، ثم رقم الحساب من 16 رقمًا، مع اجتياز فحص <bdi dir="ltr">mod-97</bdi></td><td><code>uae_iban</code></td><td><code>UaeIban</code></td></tr>
+          <tr><td>الرقم الضريبي</td><td>15 رقمًا. هذا فحص للصيغة فقط، لذا تحقّق من التسجيل لدى الهيئة الاتحادية للضرائب عند الحاجة</td><td><code>uae_trn</code></td><td><code>Trn</code></td></tr>
+          <tr><td>ضريبة القيمة المضافة</td><td>5% افتراضيًا، وتُحسب بالفلس الكامل حتى لا تنحرف إجماليات الفواتير</td><td></td><td><code>Vat</code></td></tr>
+          <tr><td>الدرهم</td><td><bdi dir="ltr">AED 1,234.50</bdi> بالإنجليزية، وتنسيق <bdi dir="ltr">ar_AE</bdi> بالعربية</td><td></td><td><code>Aed</code></td></tr>
+        </tbody>
+      </table>
+      <p class="sample" lang="en" dir="ltr">The emirates id must be a valid Emirates ID number (784-YYYY-NNNNNNN-C).</p>
+    </section>
+
+    <section id="wps">
+      <h2>أنشئ ملف رواتب لنظام حماية الأجور</h2>
+      <p class="intro">يتطلب نظام حماية الأجور ملف معلومات الرواتب (SIF): سطر لكل موظف، ثم سطر تحكم بعدد الموظفين والإجمالي. املأ الحقول لترى الملف نفسه الذي تكتبه الحزمة. لا تخرج أي بيانات من متصفحك.</p>
+      <div class="sif">
+        <form class="panel" id="sifForm" novalidate>
+          <div class="row3">
+            <div class="field"><label for="emp">رقم المنشأة</label><input id="emp" value="1234567" inputmode="numeric" dir="ltr"></div>
+            <div class="field"><label for="erc">رمز توجيه البنك</label><input id="erc" value="601010101" inputmode="numeric" dir="ltr"></div>
+            <div class="field"><label for="mon">شهر الراتب</label><input id="mon" type="month" value="2026-11" dir="ltr"></div>
+          </div>
+          <div id="emps"></div>
+          <div class="actions">
+            <button class="btn ghost" type="button" id="addEmp">إضافة موظف</button>
+            <button class="btn primary" type="button" id="dl">تنزيل ملف SIF</button>
+          </div>
+          <ul class="errors" id="sifErr"></ul>
+        </form>
+        <div>
+          <pre class="out" id="sifOut" dir="ltr" aria-label="ملف SIF الناتج"></pre>
+          <div class="sum" id="sifSum"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>أضفها إلى تطبيقك</h2>
+      <p class="intro">تعمل مع Laravel 12 و13 على <bdi dir="ltr">PHP 8.2</bdi> أو أحدث، وتسجّل نفسها تلقائيًا.</p>
+      <ol class="steps">
+        <li><div><h3>ثبّت الحزمة</h3>
+<pre class="code" dir="ltr">composer require white-gh05t/laravel-uae-toolkit</pre></div></li>
+        <li><div><h3>تحقّق من الطلب</h3>
+<pre class="code" dir="ltr">$request-&gt;validate([
+    <span class="s">'emirates_id'</span> =&gt; [<span class="s">'required'</span>, <span class="s">'emirates_id'</span>],
+    <span class="s">'mobile'</span>      =&gt; [<span class="s">'required'</span>, <span class="s">'uae_mobile'</span>],
+    <span class="s">'iban'</span>        =&gt; [<span class="s">'required'</span>, <span class="s">'uae_iban'</span>],
+]);</pre></div></li>
+        <li><div><h3>استخدم الأدوات في أي مكان</h3>
+<pre class="code" dir="ltr"><span class="k">use</span> WhiteGhost\UaeToolkit\{UaePhone, Vat};
+
+UaePhone::toE164(<span class="s">'050 123 4567'</span>);  <span class="k">// "+971501234567"</span>
+Vat::add(<span class="s">100</span>);                   <span class="k">// 105.0</span></pre></div></li>
+        <li><div><h3>جهّز الرواتب</h3>
+<pre class="code" dir="ltr">$sif = SifFile::make(<span class="s">'1234567'</span>, <span class="s">'601010101'</span>, <span class="s">11</span>, <span class="s">2026</span>);
+$sif-&gt;addEmployee(...);
+$sif-&gt;save(storage_path(<span class="s">'app/wps'</span>));</pre></div></li>
+      </ol>
+      <p class="intro" style="margin-top:36px">لعرض رسائل التحقق بالعربية، اضبط لغة التطبيق على <code dir="ltr">ar</code> في <code dir="ltr">config/app.php</code>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>من تطوير <a href="https://www.abdrahman.in">عبد الرحمن م</a> في الإمارات. برخصة MIT.</span>
+    <span><a href="https://github.com/White-GH05T/laravel-uae-toolkit">الكود المصدري على GitHub</a></span>
+  </footer>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
